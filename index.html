@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101513" />
+    <title>Visite virtuelle — Maison test</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="loading" class="panel">Chargement de la maison…</div>
+      <div id="start" class="panel hidden">
+        <p class="eyebrow">VISITE VIRTUELLE</p>
+        <h1>Maison test</h1>
+        <p>Explorez la maquette à la première personne.</p>
+        <button id="enter">Commencer la visite</button>
+        <p class="controls">ZQSD / WASD pour marcher · Cliquez-glissez pour regarder · Visez une porte et appuyez sur E ou cliquez · Espace pour sauter · Échap pour quitter</p>
+      </div>
+      <div id="status" class="status hidden"></div>
+      <div id="crosshair" class="crosshair hidden">+</div>
+      <button id="interact" class="interact hidden">Ouvrir / fermer la porte devant moi · E</button>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
