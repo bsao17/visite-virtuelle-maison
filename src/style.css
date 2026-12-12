@@ -14,3 +14,21 @@ button:hover { background: #d0e7be; }
 .crosshair { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -55%); color: white; font-size: 20px; text-shadow: 0 1px 5px #000; pointer-events: none; }
 .interact { position: absolute; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); white-space: nowrap; }
 .hidden { display: none; }
+.photos-toggle { position: absolute; z-index: 3; top: 16px; right: 18px; margin: 0; padding: 11px 16px; border: 1px solid #ffffff38; background: #17211fe8; color: #f5f2e9; box-shadow: 0 8px 28px #0003; backdrop-filter: blur(12px); }
+.photos-toggle:hover { background: #263832; }
+.photos-toggle span { margin-right: 7px; color: #c3dda9; }
+.photos-panel { position: absolute; z-index: 4; top: 76px; right: 18px; width: min(390px, calc(100vw - 32px)); max-height: calc(100vh - 96px); overflow: auto; padding: 18px; border: 1px solid #ffffff30; border-radius: 18px; background: #111916ed; box-shadow: 0 22px 70px #0008; backdrop-filter: blur(18px); }
+.photos-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.photos-heading .eyebrow { margin: 2px 0 4px; font-size: 10px; }
+.photos-heading h2 { margin: 0; font-size: 24px; letter-spacing: -.03em; }
+.photos-close { width: 36px; height: 36px; margin: 0; padding: 0; background: #ffffff16; color: #fff; font-size: 26px; line-height: 1; }
+.room-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #2a302c; }
+.photo-caption { display: flex; flex-direction: column; gap: 4px; padding: 11px 2px 13px; }
+.photo-caption strong { font-size: 16px; }
+.photo-caption span { color: #b7c0b9; font-size: 11px; }
+.room-photo-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.room-photo-choice { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin: 0; padding: 4px; border: 1px solid transparent; border-radius: 10px; background: #ffffff0b; color: #e8eee8; font-size: 10px; }
+.room-photo-choice img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.room-photo-choice:hover, .room-photo-choice[aria-pressed="true"] { border-color: #b6d59f; background: #b6d59f20; }
+.photos-toggle:focus-visible, .photos-close:focus-visible, .room-photo-choice:focus-visible { outline: 2px solid #d5efbd; outline-offset: 3px; }
+@media (max-width: 600px) { .photos-toggle { top: 12px; right: 12px; padding: 10px 12px; font-size: 13px; } .status { left: 12px; top: 12px; max-width: calc(100vw - 220px); font-size: 11px; } .photos-panel { top: 65px; right: 12px; max-height: calc(100vh - 77px); padding: 14px; } .room-photo-choice { font-size: 9px; } }

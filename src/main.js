@@ -11,6 +11,54 @@ const status = document.querySelector('#status');
 const crosshair = document.querySelector('#crosshair');
 const interactButton = document.querySelector('#interact');
 const enterButton = document.querySelector('#enter');
+const photosToggle = document.querySelector('#photos-toggle');
+const photosPanel = document.querySelector('#photos-panel');
+const photosClose = document.querySelector('#photos-close');
+const roomPhoto = document.querySelector('#room-photo');
+const roomName = document.querySelector('#room-name');
+const roomPhotoList = document.querySelector('#room-photo-list');
+
+const roomPhotos = [
+  { name: 'Séjour', file: 'sejour.jpg', alt: 'Séjour avec canapé bleu, table basse en chêne et grande baie vitrée' },
+  { name: 'Cuisine', file: 'cuisine.jpg', alt: 'Cuisine blanche avec plan de travail anthracite et table en chêne' },
+  { name: 'Chambre 1', file: 'chambre-1.jpg', alt: 'Chambre avec lit double, linge clair et mobilier en chêne' },
+  { name: 'Chambre 2', file: 'chambre-2.jpg', alt: 'Seconde chambre avec lit double et linge sable et blanc' },
+  { name: 'Salle de bain', file: 'salle-de-bain.jpg', alt: 'Salle de bain avec douche vitrée, meuble vasque en chêne et carrelage clair' },
+];
+const photoBase = `${import.meta.env.BASE_URL}photos/`;
+
+function selectRoomPhoto(room, selectedButton) {
+  roomPhoto.src = `${photoBase}${room.file}`;
+  roomPhoto.alt = room.alt;
+  roomName.textContent = room.name;
+  roomPhotoList.querySelectorAll('button').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button === selectedButton));
+  });
+}
+
+roomPhotos.forEach((room, index) => {
+  const button = document.createElement('button');
+  button.className = 'room-photo-choice';
+  button.type = 'button';
+  button.setAttribute('aria-pressed', String(index === 0));
+  button.setAttribute('aria-label', `Afficher la photo : ${room.name}`);
+  button.innerHTML = `<img src="${photoBase}${room.file}" alt="" loading="lazy"><span>${room.name}</span>`;
+  button.addEventListener('click', () => selectRoomPhoto(room, button));
+  roomPhotoList.append(button);
+});
+selectRoomPhoto(roomPhotos[0], roomPhotoList.querySelector('button'));
+
+function closePhotos() {
+  photosPanel.classList.add('hidden');
+  photosToggle.setAttribute('aria-expanded', 'false');
+}
+
+photosToggle.addEventListener('click', () => {
+  const isOpen = !photosPanel.classList.contains('hidden');
+  photosPanel.classList.toggle('hidden', isOpen);
+  photosToggle.setAttribute('aria-expanded', String(!isOpen));
+});
+photosClose.addEventListener('click', closePhotos);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ca9a2);
@@ -23,12 +71,22 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 app.prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x6a705e, 2.0));
-const sun = new THREE.DirectionalLight(0xfff0d9, 2.2);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x77705e, 1.45));
+const sun = new THREE.DirectionalLight(0xfff0d9, 2.6);
 sun.position.set(-5, 12, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -18;
+sun.shadow.camera.right = 18;
+sun.shadow.camera.top = 18;
+sun.shadow.camera.bottom = -18;
+sun.shadow.normalBias = 0.035;
+sun.shadow.bias = -0.00015;
 scene.add(sun);
 
 let worldOctree = new Octree();
@@ -58,6 +116,12 @@ loader.load(
   (gltf) => {
     const house = gltf.scene;
     house.updateMatrixWorld(true);
+    house.traverse((object) => {
+      if (object.isMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
     scene.add(house);
 
     const doorNodes = [];
@@ -103,11 +167,12 @@ loader.load(
     scene.add(collisionRoot);
     collisionRoot.updateMatrixWorld(true);
     updateCollisionTree();
+
     const size = bounds.getSize(new THREE.Vector3());
     // The Blender export is Z-up; the glTF loader presents it in Three.js Y-up.
     // Start just in front of the first interior door so the interaction is discoverable.
-    player.start.set(1.975, 0.35, 1.3);
-    player.end.set(1.975, 1.35, 1.3);
+    player.start.set(-2.2, 0.35, 3.0);
+    player.end.set(-2.2, 1.35, 3.0);
     camera.position.copy(player.end);
     yaw = 0;
     pitch = 0;
@@ -161,6 +226,10 @@ renderer.domElement.addEventListener('pointerup', (event) => {
 window.addEventListener('keydown', (event) => {
   keys.add(event.code);
   if (event.code === 'KeyE' && tourActive) toggleDoorInFront();
+  if (event.code === 'Escape' && !photosPanel.classList.contains('hidden')) {
+    closePhotos();
+    return;
+  }
   if (event.code === 'Escape' && tourActive) {
     tourActive = false;
     dragging = false;
@@ -215,6 +284,7 @@ function addSafetyBoundary(bounds) {
     floorMaterial,
   );
   floor.name = 'Safety ground';
+  floor.receiveShadow = true;
   floor.position.set(centerX, floorY - 0.1, centerZ);
   collisionRoot.add(floor);
 
@@ -224,6 +294,8 @@ function addSafetyBoundary(bounds) {
       wallMaterial,
     );
     wall.name = name;
+    wall.castShadow = true;
+    wall.receiveShadow = true;
     wall.position.set(x, floorY + wallHeight / 2, z);
     collisionRoot.add(wall);
   };
