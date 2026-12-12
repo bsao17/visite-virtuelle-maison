@@ -19,6 +19,18 @@
       <div id="status" class="status hidden"></div>
       <div id="crosshair" class="crosshair hidden">+</div>
       <button id="interact" class="interact hidden">Ouvrir / fermer la porte devant moi · E</button>
+      <button id="photos-toggle" class="photos-toggle" type="button" aria-expanded="false" aria-controls="photos-panel">
+        <span aria-hidden="true">▧</span> Photos des pièces
+      </button>
+      <aside id="photos-panel" class="photos-panel hidden" aria-label="Photos des pièces" aria-modal="true" role="dialog">
+        <div class="photos-heading">
+          <div><p class="eyebrow">APERÇUS RÉALISTES</p><h2>Les pièces</h2></div>
+          <button id="photos-close" class="photos-close" type="button" aria-label="Fermer les photos">×</button>
+        </div>
+        <img id="room-photo" class="room-photo" src="" alt="" />
+        <div class="photo-caption"><strong id="room-name"></strong><span>Illustration générée d’après la maquette 3D</span></div>
+        <div id="room-photo-list" class="room-photo-list" aria-label="Choisir une pièce"></div>
+      </aside>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
