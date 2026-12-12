@@ -13,4 +13,4 @@ Le serveur doit rester ouvert pendant la visite. La maquette actuelle est une sc
 
 ## Publier sur GitHub Pages
 
-Le workflow `.github/workflows/pages.yml` compile le site et le publie à chaque mise à jour de la branche `main`. Dans le dépôt GitHub, choisissez **Settings → Pages → Build and deployment → GitHub Actions**. Le modèle GLB est livré avec le dépôt dans `public/models/`.
+Le workflow `.github/workflows/pages.yml` compile le site et le publie à chaque mise à jour de la branche `master` ou `main`. Dans le dépôt GitHub, choisissez **Settings → Pages → Build and deployment → GitHub Actions**. Le modèle GLB est livré avec le dépôt dans `public/models/`.
