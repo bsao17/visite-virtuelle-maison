@@ -160,6 +160,7 @@ loader.load(
       const proxy = object.clone();
       proxy.matrix.copy(object.matrixWorld);
       proxy.matrixAutoUpdate = false;
+      proxy.visible = false;
       collisionRoot.add(proxy);
     });
     const bounds = new THREE.Box3().setFromObject(house);
