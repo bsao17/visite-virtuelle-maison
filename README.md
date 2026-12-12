@@ -2,7 +2,7 @@
 
 Le visualiseur charge `public/models/maison_test.glb` dans Three.js. Il propose une vue à la première personne, le regard par clic-glissé, le déplacement ZQSD/WASD, le saut, des collisions calculées à partir des maillages du modèle et des portes interactives. Le bouton **Photos des pièces**, en haut à droite, ouvre cinq illustrations d'ambiance générées à partir de la disposition de la maquette.
 
-Le modèle Blender source amélioré se trouve dans `../maison_test_blender.py`. La version exportée pour le site est `public/models/maison_test.glb`. Les illustrations sont rangées dans `public/photos/`. Elles servent de références visuelles; ce ne sont pas des photographies de la maison réelle.
+Le modèle Blender source amélioré se trouve dans `maison_test_blender.py` à la racine du dépôt. La version exportée pour le site est `public/models/maison_test.glb`. Les illustrations sont rangées dans `public/photos/`. Elles servent de références visuelles; ce ne sont pas des photographies de la maison réelle.
 
 ## Lancer sur Windows
 

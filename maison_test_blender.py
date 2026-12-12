@@ -61,6 +61,8 @@ M_TILE = mat("Carrelage cuisine", (0.62, 0.64, 0.62))
 M_COUNTER = mat("Plan de travail - pierre anthracite", (0.12, 0.13, 0.14), roughness=0.34)
 M_CABINET = mat("Façades de cuisine - blanc mat", (0.88, 0.87, 0.83), roughness=0.48)
 M_TOWEL = mat("Serviettes - coton écru", (0.78, 0.73, 0.64))
+M_RUG = mat("Tapis tissé - beige", (0.62, 0.52, 0.39), roughness=0.95)
+M_STEEL = mat("Inox brossé", (0.48, 0.51, 0.52), roughness=0.28, metallic=0.72)
 
 # -----------------------------
 # Fonctions géométriques
@@ -118,6 +120,13 @@ def window_x(name, x, y, width=1.8, z=1.75, height=1.25):
     cube(name + " - montant droit", (x+width/2, y, z), (0.07, 0.07, height), M_DARK)
     cube(name + " - traverse", (x, y, z), (0.045, 0.075, height), M_DARK)
 
+def window_y(name, x, y, width=1.1, z=1.75, height=1.25):
+    cube(name + " - vitrage", (x, y, z), (0.035, width, height), M_GLASS)
+    cube(name + " - montant haut", (x, y, z+height/2), (0.07, width+0.08, 0.07), M_DARK)
+    cube(name + " - montant bas", (x, y, z-height/2), (0.07, width+0.08, 0.07), M_DARK)
+    cube(name + " - montant gauche", (x, y-width/2, z), (0.07, 0.07, height), M_DARK)
+    cube(name + " - montant droit", (x, y+width/2, z), (0.07, 0.07, height), M_DARK)
+
 # -----------------------------
 # Maison : 10 m x 8 m
 # Origine au centre ; entrée au sud (y=-4)
@@ -130,13 +139,27 @@ for i in range(44):
 # Sol carrelé clair dans la salle d'eau.
 cube("Sol carrelé salle d'eau", (4.0, -3.17, 0.018), (1.92, 1.58, 0.025), M_TILE, 0.01)
 
-# Murs extérieurs : ouverture d'entrée au sud et grande fenêtre au nord
-wall_x("Façade nord", -5, 5, 4, material=M_EXT)
+# Murs extérieurs avec de vraies ouvertures pour les fenêtres.
+# Nord : baie du séjour, fenêtre de cuisine et fenêtre de chambre.
+wall_x("Façade nord - allège", -5, 5, 4, z=0.55, height=1.1, material=M_EXT)
+wall_x("Façade nord - linteau", -5, 5, 4, z=2.75, height=0.5, material=M_EXT)
+for x1, x2 in [(-5, -2.9), (-0.5, 1.325), (2.675, 3.225), (4.675, 5)]:
+    wall_x("Façade nord - trumeau", x1, x2, 4, z=1.8, height=1.4, material=M_EXT)
+# Sud : porte d'entrée et fenêtre de la seconde chambre.
 wall_x("Façade sud gauche", -5, -0.65, -4, material=M_EXT)
-wall_x("Façade sud droite - allège gauche", 0.65, 1.25, -4, material=M_EXT)
-wall_x("Façade sud droite - allège droite", 2.75, 5, -4, material=M_EXT)
+# Le tronçon sous et au-dessus de la fenêtre est conservé comme allège et linteau.
+wall_x("Façade sud droite - jambage gauche", 0.65, 1.25, -4, material=M_EXT)
+wall_x("Façade sud droite - jambage droit", 2.75, 5, -4, material=M_EXT)
+wall_x("Façade sud - allège chambre 2", 1.25, 2.75, -4, z=0.575, height=1.15, material=M_EXT)
+wall_x("Façade sud - linteau chambre 2", 1.25, 2.75, -4, z=2.675, height=0.65, material=M_EXT)
+wall_x("Façade sud - trumeau gauche chambre 2", 1.25, 1.325, -4, z=1.75, height=1.2, material=M_EXT)
+wall_x("Façade sud - trumeau droit chambre 2", 2.675, 2.75, -4, z=1.75, height=1.2, material=M_EXT)
 wall_y("Façade ouest", -5, -4, 4, material=M_EXT)
-wall_y("Façade est", 5, -4, 4, material=M_EXT)
+# Fenêtre de la salle d'eau sur la façade est.
+wall_y("Façade est - mur bas", 5, -4, -3.8, material=M_EXT)
+wall_y("Façade est - mur haut", 5, -2.6, 4, material=M_EXT)
+wall_y("Façade est - allège salle d'eau", 5, -3.8, -2.6, z=0.55, height=1.1, material=M_EXT)
+wall_y("Façade est - linteau salle d'eau", 5, -3.8, -2.6, z=2.75, height=0.5, material=M_EXT)
 
 # Linteau au-dessus de la porte d'entrée
 cube("Linteau entrée", (0, -4, 2.55), (1.3, 0.18, 0.9), M_EXT)
@@ -163,16 +186,11 @@ door_x("Porte chambre 2", 3.35, 0.0, 0.85, 2.1, 0)
 door_x("Porte salle d'eau", 3.25, -2.35, 0.9, 2.1, 0)
 
 # Fenêtres extérieures
-window_x("Baie séjour", -1.7, 3.91, 2.4, z=1.75, height=1.45)
-window_x("Fenêtre chambre", 3.95, 3.91, 1.45, z=1.75, height=1.2)
-window_x("Fenêtre cuisine", 2.0, 3.91, 1.35, z=1.8, height=1.2)
+window_x("Baie séjour", -1.7, 3.91, 2.4, z=1.8, height=1.4)
+window_x("Fenêtre chambre", 3.95, 3.91, 1.45, z=1.8, height=1.4)
+window_x("Fenêtre cuisine", 2.0, 3.91, 1.35, z=1.8, height=1.4)
 window_x("Fenêtre chambre 2", 2.0, -3.91, 1.35, z=1.75, height=1.2)
-
-# Plafond discret, légèrement transparent visuellement (désactivé par défaut pour voir l'intérieur)
-# On crée les panneaux séparément et on les masque dans le viewport/rendu.
-ceiling = cube("Plafond (masqué pour la visite)", (0, 0, 3.08), (10, 8, 0.16), M_CEIL)
-ceiling.hide_render = True
-ceiling.hide_viewport = True
+window_y("Fenêtre salle d'eau", 4.91, -3.2, 1.2, z=1.8, height=1.4)
 
 # -----------------------------
 # Séjour à gauche
@@ -189,6 +207,7 @@ cube("Table basse - plateau", (-2.35, 0.45, 0.42), (1.45, 0.82, 0.12), M_WOOD, 0
 for x in (-2.95, -1.75):
     for y in (0.12, 0.78):
         cube("Pied table basse", (x, y, 0.2), (0.08, 0.08, 0.4), M_WOOD)
+cube("Tapis du séjour", (-2.35, 0.45, 0.035), (2.45, 2.15, 0.035), M_RUG, 0.025)
 # Meuble TV
 cube("Meuble TV", (-4.55, 0.45, 0.38), (0.58, 2.0, 0.7), M_WOOD, 0.04)
 cube("Télévision", (-4.18, 0.45, 1.45), (0.08, 1.65, 0.95), M_DARK, 0.025)
@@ -197,6 +216,10 @@ cube("Télévision", (-4.18, 0.45, 1.45), (0.08, 1.65, 0.95), M_DARK, 0.025)
 cylinder("Pot plante", (-0.6, 2.8, 0.28), 0.25, 0.5, M_WOOD)
 for i, p in enumerate([(-0.6,2.8,1.05),(-0.85,2.8,0.9),(-0.35,2.8,0.92),(-0.6,2.55,0.92)]):
     sphere("Feuillage plante", p, (0.28,0.25,0.42), M_GREEN)
+# Rideaux légers de part et d'autre de la baie, sans masquer la vue sur le jardin.
+cube("Tringle baie séjour", (-1.7, 3.60, 2.58), (2.75, 0.045, 0.045), M_DARK)
+for x in (-2.94, -0.46):
+    cube("Rideau baie séjour", (x, 3.59, 1.78), (0.28, 0.09, 1.52), M_TOWEL, 0.045)
 
 # -----------------------------
 # Cuisine en haut à droite
@@ -215,6 +238,10 @@ for y in (2.0, 2.66, 3.32):
 cube("Réfrigérateur", (2.55, 2.24, 1.05), (0.70, 0.72, 2.1), M_WHITE, 0.05)
 cube("Porte réfrigérateur", (2.55, 1.87, 1.16), (0.64, 0.025, 1.82), M_CABINET, 0.025)
 cube("Poignée réfrigérateur", (2.28, 1.84, 1.15), (0.025, 0.045, 0.85), M_DARK, 0.01)
+# Évier et robinet en inox, placés sur la même ligne de plan de travail.
+cube("Évier cuisine - cuve", (1.36, 1.88, 0.99), (0.40, 0.56, 0.06), M_STEEL, 0.025)
+cylinder("Robinet cuisine", (1.36, 1.53, 1.12), 0.035, 0.24, M_STEEL)
+cube("Bec robinet cuisine", (1.36, 1.68, 1.21), (0.20, 0.035, 0.035), M_STEEL, 0.015)
 # Plaque de cuisson
 cube("Plaque cuisson", (1.36, 2.83, 1.04), (0.42, 0.72, 0.035), M_DARK)
 for x in (1.24, 1.48):
@@ -232,14 +259,20 @@ for y in (0.60, 1.44):
 # -----------------------------
 # Chambre 1 en haut à droite
 # -----------------------------
-cube("Lit chambre 1 - base", (4.0, 1.90, 0.28), (1.65, 2.15, 0.42), M_WOOD, 0.06)
-cube("Matelas chambre 1", (4.0, 1.90, 0.55), (1.58, 2.08, 0.22), M_BED, 0.06)
-cube("Couette chambre 1", (4.0, 1.52, 0.70), (1.52, 1.35, 0.13), M_BED, 0.07)
-cube("Plaid sable chambre 1", (4.0, 1.12, 0.79), (1.50, 0.48, 0.08), M_CUSHION, 0.035)
-cube("Tête de lit chambre 1", (4.0, 3.02, 0.78), (1.75, 0.12, 0.88), M_WOOD, 0.04)
-for x in (3.62, 4.35):
-    cube("Oreiller chambre 1", (x, 2.58, 0.74), (0.55, 0.42, 0.16), M_WHITE, 0.06)
-cube("Table de nuit chambre 1", (4.62, 0.58, 0.35), (0.42, 0.42, 0.7), M_WOOD, 0.035)
+cube("Lit chambre 1 - base", (4.02, 1.82, 0.28), (1.86, 1.55, 0.42), M_WOOD, 0.06)
+cube("Matelas chambre 1", (4.02, 1.82, 0.55), (1.78, 1.48, 0.22), M_BED, 0.06)
+cube("Couette chambre 1", (4.35, 1.82, 0.70), (1.08, 1.42, 0.13), M_BED, 0.07)
+cube("Plaid sable chambre 1", (4.66, 1.82, 0.79), (0.42, 1.40, 0.08), M_CUSHION, 0.035)
+cube("Tête de lit chambre 1", (3.08, 1.82, 0.78), (0.12, 1.72, 0.88), M_WOOD, 0.04)
+for y in (1.47, 2.17):
+    cube("Oreiller chambre 1", (3.36, y, 0.74), (0.48, 0.58, 0.16), M_WHITE, 0.06)
+cube("Table de nuit chambre 1", (3.55, 2.92, 0.35), (0.42, 0.42, 0.7), M_WOOD, 0.035)
+cylinder("Pied lampe chambre 1", (3.55, 2.92, 0.78), 0.10, 0.12, M_DARK)
+cylinder("Lampe chambre 1", (3.55, 2.92, 0.94), 0.025, 0.22, M_DARK)
+sphere("Abat-jour chambre 1", (3.55, 2.92, 1.10), (0.19, 0.19, 0.14), M_CUSHION)
+cube("Tringle fenêtre chambre 1", (3.95, 3.62, 2.58), (1.7, 0.045, 0.045), M_DARK)
+for x in (3.23, 4.67):
+    cube("Rideau chambre 1", (x, 3.61, 1.78), (0.16, 0.08, 1.38), M_TOWEL, 0.025)
 
 # -----------------------------
 # Chambre 2 en bas à droite
@@ -251,6 +284,10 @@ cube("Plaid sable chambre 2", (2.0, -3.40, 0.79), (1.50, 0.42, 0.08), M_CUSHION,
 cube("Tête de lit chambre 2", (2.0, -1.72, 0.85), (1.75, 0.14, 1.15), M_WOOD, 0.04)
 for x in (1.62, 2.35):
     cube("Oreiller chambre 2", (x, -1.95, 0.7), (0.55, 0.42, 0.14), M_WHITE, 0.06)
+cube("Table de nuit chambre 2", (2.72, -2.0, 0.35), (0.42, 0.42, 0.7), M_WOOD, 0.035)
+cylinder("Pied lampe chambre 2", (2.72, -2.0, 0.78), 0.10, 0.12, M_DARK)
+cylinder("Lampe chambre 2", (2.72, -2.0, 0.94), 0.025, 0.22, M_DARK)
+sphere("Abat-jour chambre 2", (2.72, -2.0, 1.10), (0.19, 0.19, 0.14), M_CUSHION)
 
 # -----------------------------
 # Salle d'eau en bas à droite
@@ -272,6 +309,7 @@ cube("Serviette salle d'eau", (4.88, -2.60, 1.42), (0.035, 0.48, 0.72), M_TOWEL,
 # Extérieur : terrasse et jardin simplifiés
 # -----------------------------
 cube("Terrain extérieur", (0, -6.2, -0.22), (12, 4.2, 0.18), M_GREEN)
+cube("Jardin arrière", (0, 6.1, -0.22), (12, 4.0, 0.18), M_GREEN)
 cube("Terrasse", (-2.0, -4.9, -0.08), (4.0, 1.8, 0.16), M_TILE)
 for x in (-3.3, -2.0, -0.7):
     cylinder("Poteau terrasse", (x, -4.9, 1.4), 0.055, 2.8, M_DARK)
@@ -312,7 +350,7 @@ scene.render.resolution_x = 1600
 scene.render.resolution_y = 1000
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
-scene.render.filepath = os.path.join(r"C:\Users\decli\Documents\Codex\2026-12-12\vo\outputs\maison_visite", "maison_test_apercu.png")
+scene.render.filepath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "maison_test_apercu.png")
 
 # Organisation simple par collections : les objets restent modifiables.
 # Vue 3D agréable à l'ouverture
@@ -328,7 +366,10 @@ bpy.context.view_layer.objects.active = None
 
 # Le fichier Blender amélioré et le GLB du viewer restent à des emplacements explicites.
 base_dir = os.path.dirname(os.path.abspath(__file__))
-viewer_model_dir = os.path.join(base_dir, "viewer", "public", "models")
+if os.path.isdir(os.path.join(base_dir, "public", "models")):
+    viewer_model_dir = os.path.join(base_dir, "public", "models")
+else:
+    viewer_model_dir = os.path.join(base_dir, "viewer", "public", "models")
 os.makedirs(viewer_model_dir, exist_ok=True)
 blend_path = os.path.join(base_dir, "maison_test_realiste.blend")
 glb_path = os.path.join(viewer_model_dir, "maison_test.glb")
