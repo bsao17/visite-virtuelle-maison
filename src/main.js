@@ -98,11 +98,11 @@ loader.load(
       proxy.matrixAutoUpdate = false;
       collisionRoot.add(proxy);
     });
+    const bounds = new THREE.Box3().setFromObject(house);
+    addSafetyBoundary(bounds);
     scene.add(collisionRoot);
     collisionRoot.updateMatrixWorld(true);
     updateCollisionTree();
-
-    const bounds = new THREE.Box3().setFromObject(house);
     const size = bounds.getSize(new THREE.Vector3());
     // The Blender export is Z-up; the glTF loader presents it in Three.js Y-up.
     // Start just in front of the first interior door so the interaction is discoverable.
@@ -194,6 +194,46 @@ function updateCollisionTree() {
   }
   root.updateMatrixWorld(true);
   worldOctree = new Octree().fromGraphNode(root);
+}
+
+function addSafetyBoundary(bounds) {
+  const margin = 3.5;
+  const wallHeight = 2.4;
+  const wallThickness = 0.3;
+  const minX = bounds.min.x - margin;
+  const maxX = bounds.max.x + margin;
+  const minZ = bounds.min.z - margin;
+  const maxZ = bounds.max.z + margin;
+  const centerX = (minX + maxX) / 2;
+  const centerZ = (minZ + maxZ) / 2;
+  const floorY = bounds.min.y + 0.02;
+  const floorMaterial = new THREE.MeshStandardMaterial({ color: 0xaaa18e, roughness: 1 });
+  const wallMaterial = new THREE.MeshStandardMaterial({ color: 0xd0c3ad, roughness: 1 });
+
+  const floor = new THREE.Mesh(
+    new THREE.BoxGeometry(maxX - minX, 0.2, maxZ - minZ),
+    floorMaterial,
+  );
+  floor.name = 'Safety ground';
+  floor.position.set(centerX, floorY - 0.1, centerZ);
+  collisionRoot.add(floor);
+
+  const makeWall = (name, width, depth, x, z) => {
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(width, wallHeight, depth),
+      wallMaterial,
+    );
+    wall.name = name;
+    wall.position.set(x, floorY + wallHeight / 2, z);
+    collisionRoot.add(wall);
+  };
+
+  const interiorWidth = maxX - minX - wallThickness * 2;
+  const interiorDepth = maxZ - minZ - wallThickness * 2;
+  makeWall('Safety boundary north', interiorWidth, wallThickness, centerX, minZ + wallThickness / 2);
+  makeWall('Safety boundary south', interiorWidth, wallThickness, centerX, maxZ - wallThickness / 2);
+  makeWall('Safety boundary west', wallThickness, maxZ - minZ, minX + wallThickness / 2, centerZ);
+  makeWall('Safety boundary east', wallThickness, maxZ - minZ, maxX - wallThickness / 2, centerZ);
 }
 
 function toggleDoorAt(clientX, clientY) {
